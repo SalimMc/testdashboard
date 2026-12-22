@@ -1,0 +1,38 @@
+/* Data model section: diagram of the entities, cards of the entities and of the collections. */
+.diagram-box { overflow-x: auto; }
+.diagram { direction: ltr; display: block; width: 100%; margin: 0 auto; }
+.diagram text { fill: var(--text); font-size: 11.5px; }
+.diagram .name { font-size: 13px; font-weight: 700; }
+.diagram .type { fill: var(--muted); font-size: 10.5px; text-anchor: end; }
+.diagram .type.start { text-anchor: start; }
+.diagram rect { fill: var(--surface2); stroke: var(--border); }
+.diagram .head { fill: var(--accent-soft); }
+.diagram .box { outline: none; }
+.diagram .box:hover rect, .diagram .box:focus-visible rect { stroke: var(--accent); stroke-width: 2; }
+.diagram .link path { fill: none; stroke: var(--cat-1); stroke-width: 1.6; opacity: .6; }
+.diagram .link circle { fill: var(--cat-1); }
+.diagram .link.many path { stroke: var(--cat-2); } .diagram .link.many circle { fill: var(--cat-2); }
+.diagram.focus .link { opacity: .12; }
+.diagram.focus .link.on { opacity: 1; }
+.diagram.focus .link.on path { stroke-width: 2.4; opacity: 1; }
+
+.entities { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.entity { display: flex; flex-direction: column; gap: 10px; }
+.entity p { margin: 0; }
+.entity header, .entity footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.entity h3 { flex: 1; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+[dir=rtl] .entity h3.mono { text-align: right; }
+.entity footer { margin-top: auto; }
+.entity footer a { overflow-wrap: anywhere; }
+.entity ul { display: grid; max-height: 290px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.entity li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.entity li > * { min-width: 0; overflow-wrap: anywhere; } .entity li > :last-child { text-align: end; }
+.entity li:last-child { border-bottom: 0; }
+.operations { display: grid; grid-template-columns: max-content minmax(40px, 1fr) max-content; align-items: center; gap: 7px 10px; font-size: 12.5px; }
+.operations .track { height: 8px; overflow: hidden; border-radius: 99px; background: var(--surface2); }
+.operations .fill { height: 100%; border-radius: 99px; background: var(--cat-1); }
+.operations .op-listens { background: var(--cat-5); } .operations .op-writes { background: var(--cat-3); } .operations .op-deletes { background: var(--cat-4); }
+.choices-title { margin: 18px 0 10px; font-size: 13px; }
+.choices { display: grid; gap: 10px; max-height: 260px; margin: 0; overflow-y: auto; }
+.choices dd { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 0; }
+.choices .pill { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

@@ -1,0 +1,48 @@
+# Reusable workflow: keeps a dashboard fresh by rebuilding it every `interval-minutes`.
+#
+# GitHub delays or drops `schedule` runs and disables them after 60 days without commits, so the rhythm does
+# not rely on cron: each run waits, starts the caller's build workflow, then starts the caller's refresh
+# workflow again. GITHUB_TOKEN may trigger workflow_dispatch, so no secret is needed. The caller must grant
+# `actions: write` and should set `concurrency: { group: refresh, cancel-in-progress: false }` so that exactly
+# one loop is alive. The waiting job uses Actions minutes, which are free on public repositories.
+name: Refresh dashboard (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      interval-minutes:
+        description: Minutes between two builds (at most 340, a job lasts 6 hours at most).
+        type: number
+        default: 120
+      build-workflow:
+        description: File name of the caller's build workflow.
+        type: string
+        default: dashboard.yml
+      refresh-workflow:
+        description: File name of the caller's refresh workflow (the one calling this file).
+        type: string
+        default: refresh.yml
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      REF: ${{ github.event.repository.default_branch || github.ref_name }} # schedule events carry no repository
+      INTERVAL: ${{ inputs.interval-minutes }}
+      BUILD: ${{ inputs.build-workflow }}
+      REFRESH: ${{ inputs.refresh-workflow }}
+    steps:
+      - name: Wait
+        run: |
+          minutes=$(( INTERVAL < 5 ? 5 : (INTERVAL > 340 ? 340 : INTERVAL) ))
+          sleep $(( minutes * 60 ))
+
+      - name: Rebuild the dashboard
+        run: gh workflow run "$BUILD" --ref "$REF"
+
+      - name: Start the next tick
+        if: success() || failure() # keep the loop alive after a failed dispatch, not after a cancel
+        run: gh workflow run "$REFRESH" --ref "$REF"

@@ -1,0 +1,36 @@
+/* Extra scenes of the second screen (js/wall/extras/): one number, a zoom on one thing, a trophy, a question. */
+
+.wall-number { display: grid; flex: 1; place-content: center; justify-items: center; gap: .6em; text-align: center; }
+.wall-number .wall-big { font-size: clamp(50px, 11vw, 240px); line-height: 1.2; animation: pop-in .7s cubic-bezier(.2, 1.4, .4, 1) .15s backwards; }
+.wall-number p { max-width: 24em; margin: 0; color: var(--muted); font-size: 1.6em; line-height: 1.35; }
+@keyframes pop-in { from { opacity: 0; transform: scale(.6); } }
+
+.wall-zoom { display: flex; flex: 1; flex-direction: column; justify-content: space-evenly; gap: 1.6em; min-height: 0; }
+.wall-zoom header { display: flex; align-items: center; gap: 2em; min-width: 0; } .wall-zoom header > div { min-width: 0; }
+.wall-zoom .avatar { flex: none; width: clamp(70px, 9vw, 190px); height: auto; aspect-ratio: 1; animation: float 5s ease-in-out infinite; }
+.wall-zoom h3 { overflow: hidden; font-size: 3.2em; line-height: 1.15; text-overflow: ellipsis; } .wall-zoom h3 a { color: inherit; } .wall-zoom header p { margin: .3em 0 0; font-size: 1.3em; }
+.wall-zoom .wall-facts div { animation: rise-in .6s cubic-bezier(.2, .8, .2, 1) .2s backwards; } .wall-zoom .wall-facts dd { font-size: 2.6em; }
+.wall-zoom .spark { flex: 0 1 26vh; width: 100%; height: 26vh; min-height: 60px; }
+
+.wall-trophy { display: flex; flex: 1; align-items: center; justify-content: center; gap: clamp(24px, 6vw, 120px); min-height: 0; }
+.wall-trophy .medal { flex: none; width: clamp(130px, 19vw, 380px); animation: float 4s ease-in-out infinite; } .wall-trophy .medal i { width: 2.25em; font-size: clamp(50px, 7vw, 140px); }
+.wall-trophy h3 { font-size: 2.6em; line-height: 1.15; } .wall-trophy p { margin: .4em 0; font-size: 1.2em; }
+
+/* The answer comes after eight seconds: the bar runs out, then the lanes fill */
+.wall-quiz { --wait: 8s; display: flex; flex: 1; flex-direction: column; justify-content: space-evenly; gap: 1em; min-height: 0; } .wall-quiz .wall-mood { margin: 0; }
+.wall-quiz ul { display: grid; gap: 1em; margin: 0; padding: 0; list-style: none; }
+.wall-quiz li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1em; overflow: hidden; padding: .75em 1.2em; border: 2px solid var(--border); border-radius: var(--radius); font-size: 1.35em; animation: rise-in .5s calc(var(--i) * 110ms) backwards; }
+.wall-quiz li > i { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--far); background: var(--surface2); animation: grow-x .9s cubic-bezier(.2, .8, .2, 1) var(--wait) backwards; transform-origin: left; }
+[dir=rtl] .wall-quiz li > i { transform-origin: right; }
+.wall-quiz :is(strong, b) { position: relative; } .wall-quiz strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wall-quiz b { font-variant-numeric: tabular-nums; animation: answer .5s var(--wait) backwards; } @keyframes answer { from { opacity: 0; } }
+.wall-quiz .right { border-color: var(--accent); animation: rise-in .5s calc(var(--i) * 110ms) backwards, right-border .5s var(--wait) backwards; } @keyframes right-border { from { border-color: var(--border); } }
+.wall-quiz .right > i { background: var(--accent-soft); } .wall-quiz .right b { color: var(--accent); }
+.quiz-time { height: .4em; overflow: hidden; border-radius: 9px; background: var(--surface2); }
+.quiz-time i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; animation: run-out var(--wait) linear; } @keyframes run-out { from { transform: none; } }
+[dir=rtl] .quiz-time i { transform-origin: right; }
+
+@media (max-width: 900px), (orientation: portrait) { .wall-zoom h3 { font-size: 2.2em; } .wall-zoom .spark { height: 14vh; } }
+@media (max-width: 620px) {
+  .wall-zoom header { gap: 1em; } .wall-zoom h3 { font-size: 1.6em; } .wall-trophy { flex-wrap: wrap; } .wall-trophy h3 { font-size: 1.8em; } .wall-quiz li { font-size: 1.1em; }
+}

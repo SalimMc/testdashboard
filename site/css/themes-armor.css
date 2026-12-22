@@ -1,0 +1,46 @@
+/* What Jarvis and Mark III have beyond their colors (themes.css): a grid, glass panels with lit corners, a dial that turns behind
+   them and a light that runs along one line of the grid. `--hot` is the second light, kept for the corners and what matters
+   most; `--halo` colors the background. Screens with more colors than sRGB get stronger ones, which css()
+   (js/core/format.js) turns into plain ones for the charts. */
+[data-palette="jarvis"], [data-palette="mark3"] { --font: Rajdhani, Inter, system-ui, sans-serif; --radius: 3px; --glow: color-mix(in srgb, var(--accent) 50%, transparent); --halo: var(--accent); --hot: #c98a00; --hot-low: #8a5200; }
+[data-palette="mark3"][data-theme="dark"] { --halo: #d8201c; }
+:is([data-palette="jarvis"], [data-palette="mark3"])[data-theme="dark"] { --hot: #ffbe0a; --hot-low: #a04a00; }
+@media (color-gamut: p3) {
+  [data-palette="jarvis"][data-theme="dark"] { --bg: color(display-p3 0 .01 .03); --surface: color(display-p3 0 .045 .105); --surface2: color(display-p3 .01 .1 .2); --border: color(display-p3 0 .32 .55);
+    --accent: color(display-p3 0 .7 1); --ok: color(display-p3 0 1 .65); --cat-1: color(display-p3 0 .42 1); }
+  [data-palette="mark3"][data-theme="dark"] { --accent: color(display-p3 0 .76 1); --halo: color(display-p3 .85 .07 .05); }
+  :is([data-palette="jarvis"], [data-palette="mark3"])[data-theme="dark"] { --hot: color(display-p3 1 .74 0); }
+}
+
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) { --cell: 44px; }
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) body { --wire: color-mix(in srgb, var(--accent) 7%, transparent); font-size: 15.5px; font-weight: 500; background: radial-gradient(65vw 65vh at 80% 0%, color-mix(in srgb, var(--halo) 14%, transparent), transparent 70%),
+  radial-gradient(60vw 60vh at 0% 100%, color-mix(in srgb, var(--cat-1) 12%, transparent), transparent 70%),
+  repeating-linear-gradient(0deg, var(--wire) 0 1px, transparent 1px var(--cell)), repeating-linear-gradient(90deg, var(--wire) 0 1px, transparent 1px var(--cell)), var(--bg); background-attachment: fixed; }
+
+/* Panels: gold corners on the large ones, blue on the small ones */
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) :is(.card, .kpi, .focus, .music-open) { --line: linear-gradient(var(--accent) 0 0); border-color: color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: inset 0 0 50px color-mix(in srgb, var(--accent) 7%, transparent);
+  background: var(--line) 0 0 / 16px 2px, var(--line) 0 0 / 2px 16px, var(--line) 100% 100% / 16px 2px, var(--line) 100% 100% / 2px 16px, color-mix(in srgb, var(--surface) 72%, transparent); background-repeat: no-repeat; }
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) .card { --line: linear-gradient(var(--hot) 0 0); }
+:root[data-palette="mark3"] :is(.card, .kpi, .focus, .music-open) { border-color: color-mix(in srgb, var(--border) 85%, transparent); box-shadow: inset 0 0 50px color-mix(in srgb, var(--halo) 5%, transparent); }
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) :is(.modal, .save-bar, .wall-news .card, .music-list, .music-dock) { background-color: var(--surface); }
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) :is(h2, h3):not(:has(bdi, a)) { letter-spacing: .06em; text-transform: uppercase; } /* names from GitHub stay as they are */
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) .badge h3 { letter-spacing: .02em; text-transform: none; }
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) :is(.icon-btn, .btn, .tabs, .pick-pill, .menu > summary) { border-radius: 3px; }
+
+/* Numbers give light, and the best day of the second screen is the one thing in gold. On Mark III, so are its big numbers. */
+:root:is([data-palette="jarvis"], [data-palette="mark3"])[data-theme="dark"] :is(.kpi .v, .figures dd, .wall-time, .wall-numbers b, .wall-facts dd, .wall-big) { color: var(--accent); text-shadow: 0 0 20px var(--glow); }
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) .wall-days i { background: linear-gradient(to top, color-mix(in srgb, var(--cat-1) 45%, var(--bg)), var(--accent)); }
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) .wall-days .best i { background: linear-gradient(to top, var(--hot-low), var(--hot)); }
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) .wall-days .best b { color: var(--hot); }
+:root:is([data-palette="jarvis"], [data-palette="mark3"])[data-theme="dark"] .wall-days i { box-shadow: 0 0 22px var(--glow); }
+:root:is([data-palette="jarvis"], [data-palette="mark3"])[data-theme="dark"] .wall-days .best i { box-shadow: 0 0 26px color-mix(in srgb, var(--hot) 45%, transparent); }
+:root[data-palette="mark3"] .wall-days .best i { background: linear-gradient(to top, color-mix(in srgb, var(--cat-2) 45%, var(--bg)), var(--cat-2) 45%, var(--hot)); }
+:root[data-palette="mark3"][data-theme="dark"] .wall :is(.wall-time, .wall-big) { color: var(--hot); text-shadow: 0 0 22px color-mix(in srgb, var(--hot) 50%, transparent); }
+/* The edge is blue while the checks pass: green all around would tint the whole screen. Red and yellow stay. */
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) .wall[data-checks=ok]::after { --state: var(--info); }
+
+/* The dial, and the light on the first line of the grid */
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) body::before, :root:is([data-palette="jarvis"], [data-palette="mark3"]) body::after { content: ""; position: fixed; z-index: -1; inset-block-end: -170px; inset-inline-end: -170px; width: 560px; aspect-ratio: 1; border: 2px dashed var(--glow); border-radius: 50%; opacity: .55; animation: turn 60s linear infinite; }
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) body::after { inset-block-end: -90px; inset-inline-end: -90px; width: 400px; border: 14px solid transparent; border-block-color: color-mix(in srgb, var(--accent) 22%, transparent); outline: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); outline-offset: 12px; animation: turn 24s linear infinite reverse; }
+:root:is([data-palette="jarvis"], [data-palette="mark3"])::before { content: ""; position: fixed; z-index: -1; top: -180px; left: var(--cell); width: 1px; height: 180px; background: linear-gradient(to top, var(--accent), transparent); box-shadow: 0 0 10px var(--glow); animation: run-line 11s linear infinite; }
+@keyframes run-line { 60%, 100% { transform: translateY(calc(100vh + 180px)); } }

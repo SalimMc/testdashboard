@@ -1,0 +1,16 @@
+{
+  "name": "dashboard-maker",
+  "version": "2.12.3",
+  "description": "Engine that builds a static GitHub dashboard for any public repository or profile, run by a reusable GitHub Actions workflow.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "build": "node scripts/build.js",
+    "serve": "node scripts/serve.js"
+  }
+}

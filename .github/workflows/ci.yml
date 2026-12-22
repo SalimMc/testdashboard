@@ -1,0 +1,23 @@
+# Runs the test suite of the engine on every push and pull request.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Not in the dashboards created from this template: they have no tests.
+    if: github.repository == 'SalimMc/Dashboard-maker' || github.event.repository.fork
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # read-only: one test asks the real GitHub API

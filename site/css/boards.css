@@ -1,0 +1,81 @@
+/* Cards of the dashboard with their own layout: people, periods, folds, pull request board, issues per person, hotspots. */
+h2.part, .part { margin-top: 34px; }
+div.part { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.check { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); cursor: pointer; }
+.toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.toolbar select { max-width: 100%; }
+.toolbar .end { margin-inline-start: auto; }
+.callout { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.callout .grow { flex: 1; min-width: min(260px, 100%); }
+.callout p { margin: 6px 0 0; }
+
+/* Contributors */
+.person-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 14px; }
+.person-card { display: flex; flex-direction: column; border-top: 3px solid var(--tone); }
+.person-head { display: flex; align-items: center; gap: 10px; }
+.person-head .avatar { width: 36px; height: 36px; }
+.person-head h3 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 16px 0; text-align: center; }
+.numbers b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+.numbers span { display: block; margin-top: 2px; color: var(--muted); font-size: 10.5px; line-height: 1.35; text-transform: uppercase; letter-spacing: .02em; }
+.numbers small { display: block; margin-top: 2px; color: var(--muted); font-size: 10.5px; }
+.person-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: auto; }
+
+/* Activity */
+.period-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.period-nav .tabs button { padding: 4px 12px; color: var(--text); font-size: 17px; }
+.period-nav .end { margin-inline-start: auto; }
+
+/* Parts that fold (js/core/fold.js) */
+.fold > summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: "▾"; width: 12px; color: var(--muted); transition: transform .15s; }
+.fold:not([open]) > summary::before { transform: rotate(-90deg); }
+[dir=rtl] .fold:not([open]) > summary::before { transform: rotate(90deg); }
+.fold > summary .small { margin-inline-start: auto; }
+.fold > summary + .stack { margin-top: 14px; }
+
+.rest > summary { width: fit-content; margin: 14px 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+.rest:not([open]) > summary { margin-bottom: 0; }
+
+/* Pull requests */
+.kanban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.column { min-width: 0; padding: 14px; border-radius: var(--radius); background: var(--surface2); }
+.column .card-head { margin-bottom: 10px; }
+.column .note { flex-basis: 100%; margin-top: -8px; }
+.column .empty { text-align: center; }
+.pull { display: grid; gap: 9px; padding: 13px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.pull + .pull { margin-top: 10px; }
+.pull.stale { border-color: var(--warn); }
+.pull .item { font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.pull .line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pull .avatar { width: 20px; height: 20px; }
+.reviewers { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 9px; border-top: 1px solid var(--border); }
+
+/* Issues per person */
+.people-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 16px; align-items: start; }
+.person-issues { display: grid; gap: 14px; }
+.issue-box { --tone: var(--muted); min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; }
+.issue-box.info { --tone: var(--info); } .issue-box.ok { --tone: var(--ok); }
+.issue-box h4 { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.issue-box .list { max-height: 300px; overflow-y: auto; padding: 0 14px; }
+
+/* Hotspots */
+.hotspots .rank { width: 34px; color: var(--muted); font-size: 15px; font-weight: 700; text-align: center; }
+.hotspots .path { margin-top: 3px; direction: ltr; unicode-bidi: isolate; }
+[dir=rtl] .hotspots .path { text-align: right; }
+.hotspots td { padding-block: 11px; }
+.hotspots .person { white-space: nowrap; }
+.hotspots td > .person, .owners summary, .owners li { display: flex; align-items: center; width: max-content; padding: 4px 10px; }
+.owners summary { border-radius: 99px; cursor: pointer; list-style: none; }
+.owners summary::-webkit-details-marker { display: none; }
+.owners summary:hover, .owners[open] summary { background: var(--surface2); }
+.owners ul { margin: 2px 0 0; padding: 0; list-style: none; }
+.score { display: flex; align-items: center; gap: 10px; }
+.score b { min-width: 26px; font-size: 15px; text-align: end; }
+.score .track { flex: 1; min-width: 110px; height: 8px; overflow: hidden; border-radius: 99px; background: var(--surface2); }
+.score .fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--warn), var(--bad)); }
+[dir=rtl] .score .fill { background: linear-gradient(270deg, var(--warn), var(--bad)); }
+
+@media (max-width: 1100px) { .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .kanban { grid-template-columns: minmax(0, 1fr); } .period-nav .end { margin-inline-start: 0; } }

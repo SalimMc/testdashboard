@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:wght@600;700&family=Handjet:wght@800&family=Jersey+10&family=Playfair+Display:wght@600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/themes-special.css">
+  <link rel="stylesheet" href="css/themes-armor.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/boards.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/awards.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/courses.css">
+  <link rel="stylesheet" href="css/special.css">
+  <link rel="stylesheet" href="css/data-model.css">
+  <link rel="stylesheet" href="css/wall.css">
+  <link rel="stylesheet" href="css/wall-scenes.css">
+  <link rel="stylesheet" href="css/wall-sites.css">
+  <link rel="stylesheet" href="css/wall-extras.css">
+  <link rel="stylesheet" href="css/music.css">
+  <!-- The theme chosen before, as soon as possible. -->
+  <script type="module" blocking="render" src="js/core/theme-start.js"></script>
+  <!-- Asks for data.json while the rest loads. -->
+  <script type="module" async src="js/dashboard/data.js"></script>
+  <!-- Deferred: the scripts run in this order, so the theme does not wait for it, and main.js draws with it. -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <!-- ES modules: serve over HTTP (npm run serve locally), never open the file directly. -->
+  <script type="module" src="js/dashboard/main.js"></script>
+</head>
+<body>
+  <!-- Dashboard page. js/dashboard/main.js loads data.json: when the dashboard is not configured yet it
+       redirects to setup.html, otherwise it fills the title, the tabs and one <section> per section. -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="logo.svg" alt="">
+      <div>
+        <h1 id="title">Dashboard</h1>
+        <a id="targetLink" class="muted small" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="topbar-right">
+      <span id="updated" class="muted small"></span>
+      <button type="button" class="icon-btn" id="musicBtn" data-t-title="Music" aria-expanded="false" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5.5L20 3v12.5"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15.5" r="3"/></svg></button>
+      <details class="menu" id="language"><summary data-t-title="Language"></summary><div class="menu-list"></div></details>
+      <a class="icon-btn" id="wallBtn" href="#live" data-t-title="Second screen">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M6.5 11.5h2.6l1.8-3.5 2.4 6 1.6-2.5h2.6"/></svg></a>
+      <a class="icon-btn" id="settingsBtn" href="#settings" data-t-title="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.88 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0-1.2-2.87H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+      <button id="themeBtn" class="icon-btn" data-t-title="Toggle theme">◐</button>
+    </div>
+  </header>
+  <details id="since" class="card" hidden><summary></summary><ol class="feed"></ol></details>
+  <main id="main"><div class="loading">…</div></main>
+  <div id="news" class="wall-news" role="status"></div>
+</body>
+</html>

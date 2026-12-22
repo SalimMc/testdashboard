@@ -1,0 +1,24 @@
+/* Courses section: one card per course, in the color it has in the bar of sizes (--tone). */
+.courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 16px; align-items: start; }
+.course { display: grid; gap: 14px; overflow: hidden; border-top: 4px solid var(--tone); background: linear-gradient(color-mix(in srgb, var(--tone) 9%, var(--surface)), var(--surface) 130px); }
+.course > * { min-width: 0; }
+.course header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.course h3 { font-size: 17px; text-wrap: balance; }
+.course h4 { display: flex; justify-content: space-between; margin: 0 0 8px; font-size: 12.5px; }
+.course > p { margin: -8px 0 0; }
+.course .spark { height: 44px; margin: 0; }
+.course .spark polyline { stroke: var(--tone); }
+.course .spark polygon { fill: color-mix(in srgb, var(--tone) 16%, transparent); }
+.weeks { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 5px; direction: ltr; }
+.weeks > * { display: grid; place-items: center; height: 30px; border-radius: 8px; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.weeks a { background: color-mix(in srgb, var(--tone) 24%, var(--surface)); color: var(--text); }
+.weeks a:hover { background: color-mix(in srgb, var(--tone) 45%, var(--surface)); text-decoration: none; }
+.weeks span { border: 1px dashed var(--border); color: var(--muted); }
+.course-docs { margin: 0; padding: 0; list-style: none; }
+.course-docs li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.course-docs li:last-child { border-bottom: 0; }
+.course-docs .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.course-docs .small { white-space: nowrap; }
+.course summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.course ol { display: grid; gap: 5px; max-height: 300px; margin: 10px 0 0; padding-inline-start: 24px; overflow-y: auto; font-size: 13px; }
+.course footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

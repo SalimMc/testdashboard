@@ -1,0 +1,195 @@
+# Reusable workflow: builds a dashboard and publishes it to GitHub Pages.
+#
+# Called from a dashboard repository (see dashboard.yml) with:
+#   jobs:
+#     dashboard:
+#       uses: SalimMc/Dashboard-maker/.github/workflows/build.yml@v1
+# The caller grants `contents: write`, `pages: write` and `id-token: write`, and has
+# Settings -> Pages -> Source = "GitHub Actions". Each job keeps only what it needs (least privilege):
+#
+#   build         contents: read    check out the caller's config and this engine at `engine-ref`, read
+#                                   history.json from the caller's `data` branch, run scripts/build.js, upload
+#                                   the site and the updated history.json as artifacts. All engine code runs here,
+#                                   so it can never write to the dashboard repository.
+#   save-history  (the caller's)    a few shell lines, no engine code: commit history.json to `data` and push.
+#                                   It declares no permissions on purpose: GitHub refuses to start the whole
+#                                   workflow when a job asks for more than the caller grants, and dashboards
+#                                   created before v1.1.0 grant `contents: read`. There, only the push fails (a warning).
+#   deploy        pages: write      publish the site to Pages.
+#   readme        (the caller's)    a few shell lines, no engine code: keep a banner with the link of the site at the top of
+#                                   the caller's README, between two comments. Only commits when the banner changes. Like
+#                                   save-history, it declares no permissions. A commit made with this token starts no workflow.
+#
+# The analyzed repository is cloned and read by the build but never executed (docs/security.md).
+name: Build dashboard (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      engine-ref:
+        description: Version of the engine to run. Keep it equal to the tag the caller uses after "@".
+        type: string
+        default: v1
+      engine-repository:
+        description: Repository of the engine (change it only to run a fork of Dashboard-maker).
+        type: string
+        default: SalimMc/Dashboard-maker
+      config-path:
+        description: Path of the config file in the caller's repository.
+        type: string
+        default: dashboard.config.json
+      readme-banner:
+        description: Keep a banner with the link of the site at the top of the README of the caller's repository.
+        type: boolean
+        default: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      history: ${{ steps.build.outputs.history }}
+    steps:
+      - name: Check out the dashboard repository (for its config)
+        uses: actions/checkout@v4
+        with:
+          path: host
+          persist-credentials: false
+
+      - name: Check out the engine
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine-repository }}
+          ref: ${{ inputs.engine-ref }}
+          path: engine
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Read the history (data branch)
+        id: history
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p history
+          status=$(curl -sSL --retry 4 -w '%{http_code}' -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github.raw" \
+            "https://api.github.com/repos/$REPO/contents/history.json?ref=data" -o history/history.json) || status=0
+          if [ "$status" != 200 ]; then rm -f history/history.json; fi
+          if [ "$status" = 200 ] || [ "$status" = 404 ]; then echo "known=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning title=Dashboard::The history could not be read ($status): this build does not save it, so that nothing is lost."; fi
+
+      - name: Build the dashboard
+        id: build
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # created by GitHub for this run: read-only here, on every repository
+          CONFIG_PATH: host/${{ inputs.config-path }}
+          HISTORY_KNOWN: ${{ steps.history.outputs.known }}
+          HOST_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+        run: |
+          node engine/scripts/build.js --out public --work .work --history history/history.json
+          if [ -f history/history.json ] && [ "$HISTORY_KNOWN" = true ]; then echo "history=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Upload the history
+        if: steps.build.outputs.history == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-history
+          path: history/history.json
+          retention-days: 1
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  save-history:
+    needs: build
+    if: needs.build.outputs.history == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # No `permissions` here: see the header.
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dashboard-history
+          path: incoming
+
+      # The token is sent per command (http.extraheader), never stored in .git/config.
+      # Never forced: if the branch moved meanwhile, the push is refused and the next build retries.
+      - name: Commit history.json to the data branch
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git init -q history && cd history
+          git remote add origin "https://github.com/$REPO.git"
+          if git -c http.extraheader="$auth" fetch -q --depth 1 origin data 2>/dev/null; then
+            git checkout -q -B data FETCH_HEAD
+          else
+            git checkout -q --orphan data
+          fi
+          cp ../incoming/history.json history.json
+          git add history.json
+          git diff --cached --quiet && { echo "History unchanged."; exit 0; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Dashboard snapshot $(date -u +%F)"
+          if ! git -c http.extraheader="$auth" push -q origin HEAD:data; then
+            echo "::warning title=Dashboard history::Could not push history.json to the data branch. Set 'contents: write' in the permissions of your dashboard workflow (https://github.com/SalimMc/Dashboard-maker/blob/main/docs/workflows.md#history)."
+          fi
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  readme:
+    needs: deploy
+    if: inputs.readme-banner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # No `permissions` here: see the header.
+    steps:
+      - name: Put the link of the site at the top of the README
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SITE: ${{ needs.deploy.outputs.url }}
+        run: |
+          give_up() { echo "::warning title=Dashboard README::$1"; exit 0; }
+          api() { curl -sSL --fail --retry 4 -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
+          api "https://api.github.com/repos/$REPO/readme" -o readme.json || give_up "No README to put the link of the dashboard in."
+          path=$(jq -r .path readme.json)
+          case "$path" in *.md) ;; *) give_up "$path is not a Markdown file: the link of the dashboard was not added." ;; esac
+          jq -r .content readme.json | base64 -d > old.md
+          start='<!-- dashboard-banner:start (kept up to date by the builds) -->'
+          end='<!-- dashboard-banner:end -->'
+          if grep -qF "$start" old.md; then
+            grep -qF "$end" old.md || give_up "The banner of $path has no end comment any more: it was left as it is."
+            awk -v s="$start" -v e="$end" 'index($0, s) { skip = 1 } !skip { print } index($0, e) { skip = 0 }' old.md > rest.md
+          else cp old.md rest.md; fi
+          {
+            printf '%s\n<p align="center">\n  <a href="%s"><img src="%sbanner.svg" alt="Open the dashboard" width="640"></a><br>\n  <a href="%s"><b>%s</b></a>\n</p>\n%s\n\n' "$start" "$SITE" "$SITE" "$SITE" "$SITE" "$end"
+            sed '/[^[:space:]]/,$!d' rest.md
+          } > new.md
+          cmp -s old.md new.md && { echo "README unchanged."; exit 0; }
+          base64 -w0 new.md > new.b64
+          jq -n --rawfile content new.b64 --arg sha "$(jq -r .sha readme.json)" '{message: "Put the link of the dashboard in the README", content: $content, sha: $sha}' > body.json
+          api -X PUT "https://api.github.com/repos/$REPO/contents/$path" -d @body.json -o /dev/null ||
+            give_up "Could not write $path. Set 'contents: write' in the permissions of your dashboard workflow, or 'readme-banner: false' to stop trying (https://github.com/SalimMc/Dashboard-maker/blob/main/docs/workflows.md#readme-banner)."
