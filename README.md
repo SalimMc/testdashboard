@@ -1,3 +1,10 @@
+<!-- dashboard-banner:start (kept up to date by the builds) -->
+<p align="center">
+  <a href="https://salimmc.github.io/testdashboard/"><img src="https://salimmc.github.io/testdashboard/banner.svg" alt="Open the dashboard" width="640"></a><br>
+  <a href="https://salimmc.github.io/testdashboard/"><b>https://salimmc.github.io/testdashboard/</b></a>
+</p>
+<!-- dashboard-banner:end -->
+
 # My dashboard
 
 A **GitHub dashboard** built by [Dashboard-maker](https://github.com/SalimMc/Dashboard-maker): a static site, hosted for free on
