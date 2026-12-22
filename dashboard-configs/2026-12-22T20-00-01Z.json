@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "target": {
+    "kind": "group",
+    "repos": [
+      "SwEnt-FestivAR/FestivAR",
+      "AlphaXT38G/notes_ba5",
+      "SwEnt-FestivAR/festivar-documentation",
+      "SalimMc/Dashboard-maker",
+      "AlphaXT38G/notes-engine",
+      "SwEnt-FestivAR/Dashboard",
+      "SwEnt-FestivAR/demos",
+      "SalimMc/testdashboard",
+      "SalimMc/Dashboard-SalimMc",
+      "SalimMc/Dashboard-starter"
+    ],
+    "top": {
+      "login": "SalimMc",
+      "count": 10,
+      "days": 90
+    }
+  },
+  "settings": {
+    "timezone": "Europe/Paris",
+    "account": "SalimMc"
+  }
+}
