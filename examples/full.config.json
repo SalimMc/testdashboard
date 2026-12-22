@@ -1,8 +1,0 @@
-{
-  "version": 1,
-  "target": { "kind": "repo", "repo": "owner/name" },
-  "projectType": "web-fullstack",
-  "sections": ["overview", "contributors", "activity", "pull-requests", "issues", "code", "routes", "data-model"],
-  "settings": { "title": "My project", "timezone": "Europe/Paris", "hideBots": true, "music": ["https://www.youtube.com/@LofiGirl/streams", "https://www.youtube.com/watch?v=jfKfPfyJRdk"] },
-  "limits": { "commits": 20000, "pulls": 1000, "issues": 1000, "repoSizeMb": 1500, "repos": 300 }
-}

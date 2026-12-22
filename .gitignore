@@ -1,7 +1,0 @@
-# Build output and working folders created by scripts/build.js
-dist/
-.work/
-.cache/
-node_modules/
-# Local configuration used for development (see docs/development.md)
-dashboard.config.json

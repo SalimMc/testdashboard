@@ -1,6 +1,0 @@
-{
-  "version": 1,
-  "target": { "kind": "group", "org": "SwEnt-FestivAR" },
-  "repoSections": { "SwEnt-FestivAR/FestivAR": ["screens", "data-model"] },
-  "settings": { "title": "FestivAR team", "timezone": "Europe/Zurich" }
-}

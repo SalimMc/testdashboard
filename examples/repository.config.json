@@ -1,6 +1,0 @@
-{
-  "version": 1,
-  "target": { "kind": "repo", "repo": "SwEnt-FestivAR/FestivAR" },
-  "sections": ["overview", "contributors", "activity", "pull-requests", "issues", "code", "screens", "data-model"],
-  "settings": { "title": "FestivAR", "timezone": "Europe/Zurich" }
-}
